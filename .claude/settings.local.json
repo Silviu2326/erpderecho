@@ -1,0 +1,15 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(grep:*)",
+      "Bash(npm install:*)",
+      "Bash(test:*)",
+      "Bash(node -e:*)",
+      "Bash(dir:*)",
+      "Bash(ls:*)",
+      "Bash(wc:*)",
+      "Bash(npm test:*)",
+      "Bash(npm run test:coverage:*)"
+    ]
+  }
+}

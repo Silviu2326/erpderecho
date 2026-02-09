@@ -1,0 +1,754 @@
+{
+  "info": {
+    "name": "LexERP - Phase 3 CRM",
+    "description": "Complete API collection for Phase 3 CRM module testing",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{auth_token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:3000/api",
+      "type": "string"
+    },
+    {
+      "key": "auth_token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "cliente_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "oportunidad_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "check_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "user_id",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Login as ADMIN",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const response = pm.response.json();",
+                  "if (response.token) {",
+                  "    pm.collectionVariables.set('auth_token', response.token);",
+                  "    pm.collectionVariables.set('user_id', response.user.id);",
+                  "    console.log('Token saved:', response.token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@lexerp.com\",\n  \"password\": \"admin123\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/login",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "login"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Clientes",
+      "item": [
+        {
+          "name": "List All Clientes",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/clientes",
+              "host": ["{{base_url}}"],
+              "path": ["clientes"]
+            }
+          }
+        },
+        {
+          "name": "List Clientes - Filtered",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/clientes?estado=activo&tipo=persona_fisica&limit=10",
+              "host": ["{{base_url}}"],
+              "path": ["clientes"],
+              "query": [
+                {
+                  "key": "estado",
+                  "value": "activo"
+                },
+                {
+                  "key": "tipo",
+                  "value": "persona_fisica"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Cliente by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/clientes/{{cliente_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["clientes", "{{cliente_id}}"]
+            }
+          }
+        },
+        {
+          "name": "Create Cliente - Persona Física",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const response = pm.response.json();",
+                  "if (response.data && response.data.id) {",
+                  "    pm.collectionVariables.set('cliente_id', response.data.id);",
+                  "    console.log('Cliente ID saved:', response.data.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tipo\": \"persona_fisica\",\n  \"nombre\": \"María\",\n  \"apellidos\": \"Rodríguez Pérez\",\n  \"nif\": \"87654321B\",\n  \"email\": \"maria@email.com\",\n  \"telefono\": \"+34623456789\",\n  \"direccion\": {\n    \"calle\": \"Avenida Libertad 45\",\n    \"ciudad\": \"Barcelona\",\n    \"provincia\": \"Barcelona\",\n    \"codigoPostal\": \"08001\",\n    \"pais\": \"España\"\n  },\n  \"origen\": \"web\",\n  \"valorEstimado\": 3000,\n  \"notasInternas\": \"Contacto inicial por formulario web\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/clientes",
+              "host": ["{{base_url}}"],
+              "path": ["clientes"]
+            }
+          }
+        },
+        {
+          "name": "Create Cliente - Persona Jurídica",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tipo\": \"persona_juridica\",\n  \"razonSocial\": \"Acme Consulting S.L.\",\n  \"nif\": \"B12345678\",\n  \"email\": \"info@acme.com\",\n  \"telefono\": \"+34911234567\",\n  \"direccion\": {\n    \"calle\": \"Paseo de la Castellana 100\",\n    \"ciudad\": \"Madrid\",\n    \"provincia\": \"Madrid\",\n    \"codigoPostal\": \"28046\",\n    \"pais\": \"España\"\n  },\n  \"origen\": \"referido\",\n  \"valorEstimado\": 15000,\n  \"notasInternas\": \"Empresa mediana, necesita asesoría mercantil\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/clientes",
+              "host": ["{{base_url}}"],
+              "path": ["clientes"]
+            }
+          }
+        },
+        {
+          "name": "Update Cliente",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"nuevo@email.com\",\n  \"telefono\": \"+34666777888\",\n  \"estado\": \"activo\",\n  \"valorEstimado\": 7500,\n  \"notasInternas\": \"Cliente actualizado a activo tras reunión\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/clientes/{{cliente_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["clientes", "{{cliente_id}}"]
+            }
+          }
+        },
+        {
+          "name": "Delete Cliente (Soft)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/clientes/{{cliente_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["clientes", "{{cliente_id}}"]
+            }
+          }
+        },
+        {
+          "name": "Get Cliente Expedientes",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/clientes/{{cliente_id}}/expedientes",
+              "host": ["{{base_url}}"],
+              "path": ["clientes", "{{cliente_id}}", "expedientes"]
+            }
+          }
+        },
+        {
+          "name": "Get Cliente Stats",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/clientes/{{cliente_id}}/stats",
+              "host": ["{{base_url}}"],
+              "path": ["clientes", "{{cliente_id}}", "stats"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Oportunidades",
+      "item": [
+        {
+          "name": "List All Oportunidades",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/crm/oportunidades",
+              "host": ["{{base_url}}"],
+              "path": ["crm", "oportunidades"]
+            }
+          }
+        },
+        {
+          "name": "List Oportunidades - By Stage",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/crm/oportunidades?etapa=prospecto",
+              "host": ["{{base_url}}"],
+              "path": ["crm", "oportunidades"],
+              "query": [
+                {
+                  "key": "etapa",
+                  "value": "prospecto"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Oportunidad by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/crm/oportunidades/{{oportunidad_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["crm", "oportunidades", "{{oportunidad_id}}"]
+            }
+          }
+        },
+        {
+          "name": "Create Oportunidad",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const response = pm.response.json();",
+                  "if (response.data && response.data.id) {",
+                  "    pm.collectionVariables.set('oportunidad_id', response.data.id);",
+                  "    console.log('Oportunidad ID saved:', response.data.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clienteId\": \"{{cliente_id}}\",\n  \"titulo\": \"Consultoría Laboral Despido\",\n  \"tipo\": \"laboral\",\n  \"valorEstimado\": 4500,\n  \"probabilidad\": 75,\n  \"abogadoAsignado\": \"{{user_id}}\",\n  \"fuente\": \"web\",\n  \"notas\": \"Empresa necesita asesoría urgente sobre despido colectivo\",\n  \"fechaCierreEstimada\": \"2024-02-28\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/crm/oportunidades",
+              "host": ["{{base_url}}"],
+              "path": ["crm", "oportunidades"]
+            }
+          }
+        },
+        {
+          "name": "Update Oportunidad",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"probabilidad\": 85,\n  \"valorEstimado\": 5000,\n  \"notas\": \"Cliente muy interesado tras reunión inicial\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/crm/oportunidades/{{oportunidad_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["crm", "oportunidades", "{{oportunidad_id}}"]
+            }
+          }
+        },
+        {
+          "name": "Change Stage - to Calificado",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nuevaEtapa\": \"calificado\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/crm/oportunidades/{{oportunidad_id}}/etapa",
+              "host": ["{{base_url}}"],
+              "path": ["crm", "oportunidades", "{{oportunidad_id}}", "etapa"]
+            }
+          }
+        },
+        {
+          "name": "Change Stage - to Propuesta",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nuevaEtapa\": \"propuesta\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/crm/oportunidades/{{oportunidad_id}}/etapa",
+              "host": ["{{base_url}}"],
+              "path": ["crm", "oportunidades", "{{oportunidad_id}}", "etapa"]
+            }
+          }
+        },
+        {
+          "name": "Change Stage - to Negociacion",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nuevaEtapa\": \"negociacion\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/crm/oportunidades/{{oportunidad_id}}/etapa",
+              "host": ["{{base_url}}"],
+              "path": ["crm", "oportunidades", "{{oportunidad_id}}", "etapa"]
+            }
+          }
+        },
+        {
+          "name": "Change Stage - to Ganado",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nuevaEtapa\": \"ganado\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/crm/oportunidades/{{oportunidad_id}}/etapa",
+              "host": ["{{base_url}}"],
+              "path": ["crm", "oportunidades", "{{oportunidad_id}}", "etapa"]
+            }
+          }
+        },
+        {
+          "name": "Change Stage - to Perdido",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nuevaEtapa\": \"perdido\",\n  \"razonPerdida\": \"Cliente eligió otro despacho por precio más bajo\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/crm/oportunidades/{{oportunidad_id}}/etapa",
+              "host": ["{{base_url}}"],
+              "path": ["crm", "oportunidades", "{{oportunidad_id}}", "etapa"]
+            }
+          }
+        },
+        {
+          "name": "Convert to Expediente",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/crm/oportunidades/{{oportunidad_id}}/convertir",
+              "host": ["{{base_url}}"],
+              "path": ["crm", "oportunidades", "{{oportunidad_id}}", "convertir"]
+            }
+          }
+        },
+        {
+          "name": "Get Pipeline Stats",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/crm/oportunidades/stats",
+              "host": ["{{base_url}}"],
+              "path": ["crm", "oportunidades", "stats"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Conflict Check",
+      "item": [
+        {
+          "name": "Execute Conflict Check - No Conflict",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const response = pm.response.json();",
+                  "if (response.data && response.data.id) {",
+                  "    pm.collectionVariables.set('check_id', response.data.id);",
+                  "    console.log('Check ID saved:', response.data.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clienteNuevo\": {\n    \"nombre\": \"Pedro\",\n    \"apellidos\": \"González Sánchez\",\n    \"nif\": \"11223344C\",\n    \"email\": \"pedro@email.com\"\n  }\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/crm/conflict-check",
+              "host": ["{{base_url}}"],
+              "path": ["crm", "conflict-check"]
+            }
+          }
+        },
+        {
+          "name": "Execute Conflict Check - With Contraparte",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clienteNuevo\": {\n    \"nombre\": \"Pedro\",\n    \"apellidos\": \"González Sánchez\",\n    \"nif\": \"11223344C\",\n    \"email\": \"pedro@email.com\"\n  },\n  \"contraparteNuevo\": {\n    \"nombre\": \"María\",\n    \"apellidos\": \"Rodríguez Pérez\",\n    \"nif\": \"87654321B\"\n  }\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/crm/conflict-check",
+              "host": ["{{base_url}}"],
+              "path": ["crm", "conflict-check"]
+            }
+          }
+        },
+        {
+          "name": "Execute Conflict Check - Existing NIF",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clienteNuevo\": {\n    \"nombre\": \"Test\",\n    \"apellidos\": \"Cliente Existente\",\n    \"nif\": \"87654321B\",\n    \"email\": \"test@email.com\"\n  }\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/crm/conflict-check",
+              "host": ["{{base_url}}"],
+              "path": ["crm", "conflict-check"]
+            }
+          }
+        },
+        {
+          "name": "Get Conflict Check Result",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/crm/conflict-check/{{check_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["crm", "conflict-check", "{{check_id}}"]
+            }
+          }
+        },
+        {
+          "name": "Approve Conflict Check",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"comentarios\": \"Aprobado tras consulta con el comité ético. El cliente anterior ya no tiene relación activa con el despacho y el caso actual es completamente independiente.\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/crm/conflict-check/{{check_id}}/approve",
+              "host": ["{{base_url}}"],
+              "path": ["crm", "conflict-check", "{{check_id}}", "approve"]
+            }
+          }
+        },
+        {
+          "name": "List All Conflict Checks",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/crm/conflict-check",
+              "host": ["{{base_url}}"],
+              "path": ["crm", "conflict-check"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Integration Tests",
+      "item": [
+        {
+          "name": "1. Create Cliente for Integration",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const response = pm.response.json();",
+                  "pm.collectionVariables.set('cliente_id', response.data.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tipo\": \"persona_fisica\",\n  \"nombre\": \"Carlos\",\n  \"apellidos\": \"Fernández Torres\",\n  \"nif\": \"99887766D\",\n  \"email\": \"carlos@email.com\",\n  \"telefono\": \"+34677889900\",\n  \"origen\": \"web\",\n  \"valorEstimado\": 6000\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/clientes",
+              "host": ["{{base_url}}"],
+              "path": ["clientes"]
+            }
+          }
+        },
+        {
+          "name": "2. Check Conflict for New Cliente",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clienteNuevo\": {\n    \"nombre\": \"Carlos\",\n    \"apellidos\": \"Fernández Torres\",\n    \"nif\": \"99887766D\",\n    \"email\": \"carlos@email.com\"\n  }\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/crm/conflict-check",
+              "host": ["{{base_url}}"],
+              "path": ["crm", "conflict-check"]
+            }
+          }
+        },
+        {
+          "name": "3. Create Oportunidad",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const response = pm.response.json();",
+                  "pm.collectionVariables.set('oportunidad_id', response.data.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clienteId\": \"{{cliente_id}}\",\n  \"titulo\": \"Reclamación Accidente Tráfico\",\n  \"tipo\": \"civil\",\n  \"valorEstimado\": 6000,\n  \"probabilidad\": 70,\n  \"abogadoAsignado\": \"{{user_id}}\",\n  \"fuente\": \"web\",\n  \"fechaCierreEstimada\": \"2024-03-31\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/crm/oportunidades",
+              "host": ["{{base_url}}"],
+              "path": ["crm", "oportunidades"]
+            }
+          }
+        },
+        {
+          "name": "4. Move to Ganado",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nuevaEtapa\": \"ganado\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/crm/oportunidades/{{oportunidad_id}}/etapa",
+              "host": ["{{base_url}}"],
+              "path": ["crm", "oportunidades", "{{oportunidad_id}}", "etapa"]
+            }
+          }
+        },
+        {
+          "name": "5. Convert to Expediente",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/crm/oportunidades/{{oportunidad_id}}/convertir",
+              "host": ["{{base_url}}"],
+              "path": ["crm", "oportunidades", "{{oportunidad_id}}", "convertir"]
+            }
+          }
+        },
+        {
+          "name": "6. Verify Cliente Expedientes",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/clientes/{{cliente_id}}/expedientes",
+              "host": ["{{base_url}}"],
+              "path": ["clientes", "{{cliente_id}}", "expedientes"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
